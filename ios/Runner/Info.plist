@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Cartly uses the camera to take photos for your Photo Diary.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Cartly lets you pick photos from your library for your Photo Diary.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Cartly tags your diary photos with your current location.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

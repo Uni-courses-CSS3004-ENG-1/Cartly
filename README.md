@@ -6,8 +6,10 @@ Product photos and data come from the free [DummyJSON](https://dummyjson.com) de
 Cart, wishlist, name and theme are saved on the device with
 [`shared_preferences`](https://pub.dev/packages/shared_preferences).
 
-**Lab 11** (Offline-First Notes & Settings Vault) lives inside the app:
-**Account → Labs → Lab 11**.
+Labs live inside the app under **Account → Labs**:
+- **Lab 11**: Offline-First Notes & Settings Vault
+- **Lab 12**: Auth & Shopping Cart with BLoC
+- **Lab 13**: Geotagged Photo Diary (camera, gallery, GPS)
 
 ## Run
 
@@ -31,10 +33,28 @@ lib/
 │   ├── models/product.dart         # Product, categories, price helpers
 │   ├── pages/                      # home, explore, product, cart, checkout, account…
 │   └── widgets/                    # product card, price, stars, badges…
-├── labs/labs_page.dart             # small Labs list (Account → Labs)
-├── models/note_item.dart           # Lab 11: NoteItem + toJson() / fromJson()
-├── screens/home_screen.dart        # Lab 11: username, Dark Mode, notes CRUD
-└── widgets/note_tile.dart          # Lab 11: checkbox, delete, swipe to delete
+└── labs/
+    ├── labs_page.dart              # Labs list (Account → Labs)
+    ├── lab11/                      # Lab 11: Notes & Settings Vault
+    │   ├── models/note_item.dart     # NoteItem + toJson() / fromJson()
+    │   ├── screens/home_screen.dart  # username, Dark Mode, notes CRUD
+    │   └── widgets/note_tile.dart    # checkbox, delete, swipe to delete
+    ├── lab12/                      # Lab 12: Auth & Cart with BLoC
+    │   ├── auth/                     # AuthCubit + AuthState
+    │   ├── cart/                     # CartBloc + CartEvent + CartState
+    │   └── screens/                  # login, catalog, cart
+    └── lab13/                      # Lab 13: Geotagged Photo Diary
+        ├── models/                   # DiaryEntry + formatters
+        ├── services/                 # GPS + permission checks, diary storage
+        ├── widgets/                  # photo preview, location card, diary tile
+        └── screens/                  # photo diary screen
+
+test/
+├── helpers.dart                    # phone screen size, open a lab from Account → Labs
+├── lab11/                          # Lab 11 tests
+├── lab12/                          # Lab 12 tests
+├── lab13/                          # Lab 13 tests (fake GPS)
+└── shop/                           # store tests
 ```
 
 # Lab 11: Offline-First Notes & Settings Vault
@@ -118,3 +138,105 @@ Other quick answers:
   return `null`. `?? false` / `?? 'Guest User'` give a safe default.
 - **Limits:** SharedPreferences is for small data. For big or queryable data use SQLite
   (`sqflite`), `drift` or Hive.
+
+# Lab 12: Auth & Shopping Cart with BLoC
+
+Open it with **Account → Labs → Lab 12**. Demo account: `student@narxoz.kz` / `123456`
+(or tap **Fill demo account**).
+
+Packages: `flutter_bloc: ^8.1.3`, `equatable: ^2.0.5`.
+
+```
+lib/labs/lab12/
+├── auth/auth_state.dart      # AuthInitial, AuthLoading, AuthSuccess(username, email), AuthError(message)
+├── auth/auth_cubit.dart      # login(email, password): Loading → 2 s delay → Success / Error
+├── cart/cart_event.dart      # AddProductEvent, RemoveProductEvent, ClearCartEvent
+├── cart/cart_state.dart      # CartItem + CartState(items, totalPrice, count)
+├── cart/cart_bloc.dart       # on<Event> handlers
+└── screens/                  # login_screen, catalog_screen, cart_screen
+```
+
+`AuthCubit` and `CartBloc` are created once in `main.dart` with `MultiBlocProvider`,
+above `MaterialApp`, so every route (login, catalog, cart) reads the **same** instances.
+
+| Screen | BLoC widget | What it does |
+|---|---|---|
+| Login | `BlocConsumer<AuthCubit, AuthState>` | **listener**: red floating SnackBar on `AuthError`, go to Catalog on `AuthSuccess`. **builder**: spinner instead of the button on `AuthLoading` |
+| Catalog | `BlocBuilder<CartBloc, CartState>` | "Add" sends `AddProductEvent`; AppBar cart **badge** shows `count` live |
+| Cart | `BlocBuilder<CartBloc, CartState>` | 🗑 sends `RemoveProductEvent(id)`, **Clear All** sends `ClearCartEvent`, shows `totalPrice` |
+
+## Defense Q&A
+
+- **BlocListener vs BlocBuilder?** `BlocBuilder` rebuilds widgets when the state changes
+  (it draws UI). `BlocListener` runs code **once per state change** and draws nothing:
+  SnackBars, navigation, dialogs. `BlocConsumer` = both in one widget.
+- **Why not show the SnackBar in the builder?** `build` can run many times (rotation,
+  theme change, parent rebuild), so the SnackBar or navigation would repeat. The listener
+  runs only when the state actually changes.
+- **What does Equatable do?** It compares objects by their **values** (`props`) instead of
+  by memory address. Bloc skips an `emit` when the new state `==` the old one, so equal
+  states do not cause useless rebuilds, and tests can write
+  `expect(state, const AuthError('...'))`.
+- **Why are states immutable?** A state is a snapshot. We never change it, we `emit` a new
+  one (`CartState([...items])`). If we changed the old list in place, old and new state
+  would be the same object and the UI would not update.
+- **Cubit vs Bloc?** Cubit: call methods (`login()`) → `emit`. Bloc: `add` events →
+  `on<Event>` handlers → `emit`. Bloc is more code but every change has a named event,
+  which is easier to trace and test.
+
+# Lab 13: Geotagged Photo Diary
+
+Open it with **Account → Labs → Lab 13**.
+
+Packages: `image_picker` (camera + gallery), `geolocator` (GPS + location permission),
+`path_provider` (where the photos are kept).
+
+## Permissions
+
+| Platform | File | Keys |
+|---|---|---|
+| Android | `android/app/src/main/AndroidManifest.xml` | `CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `READ_MEDIA_IMAGES` |
+| iOS | `ios/Runner/Info.plist` | `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSLocationWhenInUseUsageDescription` |
+
+Runtime guard in `lib/labs/lab13/services/location_service.dart`:
+
+```
+GPS off?            → SnackBar "Turn on"  → Geolocator.openLocationSettings()
+checkPermission()   → denied?  → requestPermission()
+still denied        → SnackBar "Location permission was denied."
+deniedForever       → SnackBar "Settings" → Geolocator.openAppSettings()
+OK                  → getCurrentPosition(LocationSettings(accuracy: LocationAccuracy.high))
+```
+
+`desiredAccuracy: LocationAccuracy.high` from the task is deprecated in geolocator 14;
+`LocationSettings(accuracy: LocationAccuracy.high)` is the same thing in the new form.
+
+## Flow
+
+1. **Take Photo** (`ImageSource.camera`) or **Gallery** (`ImageSource.gallery`), with
+   `imageQuality: 80, maxWidth: 1080`. Preview with `Image.file` in a rounded `ClipRRect`.
+2. GPS is fetched **automatically** after a photo (or with **Fetch Current GPS Location**).
+   A spinner shows while waiting; then latitude, longitude, accuracy (± m), altitude, time.
+3. Type a caption → **Save Entry**. The photo is copied into the app's documents folder and
+   the entry list is saved as JSON in SharedPreferences, so the diary survives a restart.
+4. Entries show a thumbnail, caption, `43.2389° N, 76.8897° E` and the time. Swipe left to delete.
+
+**Simulator:** it has no GPS chip. Set a location in **Simulator → Features → Location**
+(or `xcrun simctl location booted set 43.238949,76.889709`). The simulator has no camera
+either: use **Gallery** there and the camera on a real phone.
+
+## Defense Q&A
+
+- **Why is `NSCameraUsageDescription` mandatory on iOS?** iOS shows this text in the
+  permission popup so the user knows *why* the app wants the camera. If the key is missing,
+  iOS **kills the app immediately** the moment it touches the camera (privacy crash), and
+  App Store review rejects the app. Same for the photo library and location keys.
+- **What happens when the user picks "Don't ask again" on Android?** The system stops showing
+  the popup. Any new request returns "denied" right away (`LocationPermission.deniedForever`).
+  The app cannot ask again; it can only explain and open the app's Settings page
+  (`Geolocator.openAppSettings()`) so the user turns the permission on by hand.
+- **Why `imageQuality: 80, maxWidth: 1080`?** A phone photo can be 5–10 MB at 4000 px.
+  This makes it a few hundred KB, which is plenty for a screen, and saves memory and storage.
+- **Why copy the photo instead of saving its path?** The picker gives a temporary file that
+  the OS can delete. We copy it to the documents folder and store only the **file name**,
+  because on iOS the app folder path changes after updates.
