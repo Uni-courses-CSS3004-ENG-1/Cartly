@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cartly/main.dart';
-import 'package:cartly/screens/home_screen.dart';
+import 'package:cartly/labs/lab11/screens/home_screen.dart';
 import 'package:cartly/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'helpers.dart';
+import '../helpers.dart';
 
 void main() {
   Future<void> pumpApp(

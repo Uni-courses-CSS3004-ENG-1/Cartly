@@ -4,7 +4,7 @@ import 'package:cartly/main.dart';
 import 'package:cartly/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'helpers.dart';
+import '../helpers.dart';
 
 /// Simulates "force-quit and reopen": the widget tree is thrown away and a
 /// brand-new app is built from whatever is stored on disk.

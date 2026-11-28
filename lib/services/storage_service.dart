@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/note_item.dart';
+import '../labs/lab11/models/note_item.dart';
 
 class StorageService {
   StorageService(this._prefs);

@@ -4,7 +4,7 @@ import 'package:cartly/main.dart';
 import 'package:cartly/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'helpers.dart';
+import '../helpers.dart';
 
 void main() {
   Future<void> pumpApp(WidgetTester tester, Map<String, Object> saved) async {

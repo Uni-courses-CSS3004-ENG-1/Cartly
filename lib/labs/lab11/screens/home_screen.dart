@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/note_item.dart';
-import '../services/storage_service.dart';
-import '../theme/app_theme.dart';
+import '../../../services/storage_service.dart';
+import '../../../theme/app_theme.dart';
 import '../widgets/note_tile.dart';
 
 class HomeScreen extends StatefulWidget {

@@ -7,13 +7,15 @@ void usePhoneScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Future<void> openLab11(WidgetTester tester) async {
+Future<void> openLab(WidgetTester tester, String tileKey) async {
   await tester.tap(find.byKey(const Key('accountTab')));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.byKey(const Key('labsTile')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('labsTile')));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('lab11Tile')));
+  await tester.tap(find.byKey(Key(tileKey)));
   await tester.pumpAndSettle();
 }
+
+Future<void> openLab11(WidgetTester tester) => openLab(tester, 'lab11Tile');
