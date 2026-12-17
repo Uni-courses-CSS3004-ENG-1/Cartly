@@ -7,6 +7,7 @@ import '../models/order.dart';
 import '../providers/orders_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/cartly_logo.dart';
 import '../widgets/delivery_map.dart';
 import '../widgets/state_views.dart';
 
@@ -139,13 +140,7 @@ class _Paper extends StatelessWidget {
             Center(
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      'assets/images/brand/logo.png',
-                      width: 52,
-                    ),
-                  ),
+                  const CartlyLogo(height: 30),
                   const SizedBox(height: 10),
                   Text('Thank you!', style: textTheme.headlineSmall),
                   const SizedBox(height: 4),

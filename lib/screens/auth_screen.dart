@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/account_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/cartly_logo.dart';
 import '../widgets/labeled_field.dart';
 
 /// Sign in / Create account, on one screen with a switch at the top.
@@ -247,7 +248,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
               ),
-              Image.asset('assets/images/brand/mark.png', width: 104),
+              const CartlyMark(size: 96, onDark: true),
             ],
           ),
         ],

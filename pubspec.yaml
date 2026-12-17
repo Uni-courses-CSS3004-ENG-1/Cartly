@@ -44,6 +44,7 @@ dependencies:
   geocoding: ^5.1.0
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -124,8 +125,9 @@ flutter_native_splash:
   color: "#FFF8EE"
   image: assets/branding/splash.png
   color_dark: "#0C1613"
-  image_dark: assets/branding/splash.png
+  image_dark: assets/branding/splash_dark.png
   android_12:
     color: "#FFF8EE"
     image: assets/branding/splash.png
     color_dark: "#0C1613"
+    image_dark: assets/branding/splash_dark.png
