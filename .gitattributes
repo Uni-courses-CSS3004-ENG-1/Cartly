@@ -1,0 +1,5 @@
+# GitHub language stats: count the Flutter code as Dart and leave out
+# the generated iOS/Android runner files (Podfile, AppDelegate, MainActivity).
+*.dart linguist-detectable=true linguist-language=Dart
+ios/** linguist-vendored
+android/** linguist-vendored

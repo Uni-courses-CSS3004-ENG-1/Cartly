@@ -17,6 +17,8 @@ void showAddedToCart(BuildContext context, Product product) {
         overflow: TextOverflow.ellipsis,
       ),
       duration: const Duration(seconds: 2),
+      // A SnackBar with an action stays until tapped unless persist is false.
+      persist: false,
       action: SnackBarAction(
         label: 'View cart',
         onPressed: () => context.go('/cart'),
