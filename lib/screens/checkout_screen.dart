@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:provider/provider.dart';
 
 import '../providers/account_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/orders_provider.dart';
+import '../services/location_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/delivery_map.dart';
 import '../widgets/icon_tile.dart';
 import '../widgets/labeled_field.dart';
 
@@ -48,8 +52,46 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _city = TextEditingController(text: 'Almaty');
   Delivery _delivery = Delivery.standard;
 
+  // Map + GPS
+  final _location = LocationService();
+  final _map = MapController();
+  LatLng _pin = LocationService.almaty;
+  bool _pinMoved = false;
+  bool _locating = false;
+
+  /// "Use my location": GPS → move the pin → fill the address fields.
+  Future<void> _useMyLocation() async {
+    setState(() => _locating = true);
+    try {
+      final point = await _location.currentPosition();
+      await _movePin(point);
+    } catch (message) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$message')));
+      }
+    }
+    if (mounted) setState(() => _locating = false);
+  }
+
+  /// Also used when the user taps the map.
+  Future<void> _movePin(LatLng point) async {
+    setState(() {
+      _pin = point;
+      _pinMoved = true;
+    });
+    _map.move(point, 16);
+    final place = await _location.placeAt(point);
+    if (!mounted) return;
+    setState(() {
+      if (place.street.isNotEmpty) _address.text = place.street;
+      if (place.city.isNotEmpty) _city.text = place.city;
+    });
+  }
+
   @override
   void dispose() {
+    _map.dispose();
     _name.dispose();
     _address.dispose();
     _city.dispose();
@@ -60,15 +102,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!_form.currentState!.validate()) return;
 
     final cart = context.read<CartProvider>();
-    context.read<OrdersProvider>().place(
+    final order = context.read<OrdersProvider>().place(
       items: cart.items,
-      total: cart.subtotal + _delivery.fee,
+      subtotal: cart.subtotal,
+      deliveryFee: _delivery.fee,
+      deliveryName: _delivery.title,
       address: '${_address.text.trim()}, ${_city.text.trim()}',
       delivery: deliveryDate(_delivery.days),
+      latitude: _pinMoved ? _pin.latitude : null,
+      longitude: _pinMoved ? _pin.longitude : null,
     );
     cart.clear();
     // Replace checkout: Back must not return to an already paid cart.
-    context.pushReplacement('/order-success');
+    context.pushReplacement('/order-success/${order.id}');
   }
 
   String? _required(String? value) =>
@@ -89,6 +135,35 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             Text('Delivery address', style: textTheme.titleLarge),
             const SizedBox(height: 12),
+            DeliveryMap(point: _pin, controller: _map, onTap: _movePin),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Tap the map to move the pin.',
+                    style: textTheme.bodySmall,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('useMyLocation'),
+                  onPressed: _locating ? null : _useMyLocation,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  icon: _locating
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location_rounded, size: 18),
+                  label: Text(_locating ? 'Finding you…' : 'Use my location'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             LabeledField(
               key: const Key('nameField'),
               label: 'Full name',

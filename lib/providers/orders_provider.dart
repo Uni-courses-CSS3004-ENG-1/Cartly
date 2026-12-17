@@ -12,20 +12,35 @@ class OrdersProvider extends ChangeNotifier {
 
   List<Order> get orders => List.unmodifiable(_orders);
 
+  Order? byId(String id) {
+    for (final order in _orders) {
+      if (order.id == id) return order;
+    }
+    return null;
+  }
+
   Order place({
     required List<CartItem> items,
-    required double total,
+    required double subtotal,
+    required double deliveryFee,
+    required String deliveryName,
     required String address,
     required String delivery,
+    double? latitude,
+    double? longitude,
   }) {
     final now = DateTime.now();
     final order = Order(
       id: 'CT-${now.millisecondsSinceEpoch % 1000000}',
       items: List.of(items),
-      total: total,
+      subtotal: subtotal,
+      deliveryFee: deliveryFee,
+      deliveryName: deliveryName,
       date: now,
       address: address,
       delivery: delivery,
+      latitude: latitude,
+      longitude: longitude,
     );
     _orders.insert(0, order);
     notifyListeners();
