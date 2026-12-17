@@ -7,6 +7,22 @@ Cartly sells 157 real products in 12 categories from the free
 [DummyJSON](https://dummyjson.com) REST API: phones, laptops, audio, watches,
 beauty, fashion, shoes, bags, sunglasses, sports, home and kitchen.
 
+## Screenshots
+
+| Home | Explore | Category | Product |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/01_home.png" width="200"> | <img src="docs/screenshots/02_explore_search.png" width="200"> | <img src="docs/screenshots/03_category.png" width="200"> | <img src="docs/screenshots/04_product.png" width="200"> |
+
+| Cart | Checkout | Order placed | Receipt |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/05_cart.png" width="200"> | <img src="docs/screenshots/06_checkout.png" width="200"> | <img src="docs/screenshots/07_order_placed.png" width="200"> | <img src="docs/screenshots/08_receipt.png" width="200"> |
+
+| Sign up | Account | Home (dark) | Product (dark) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/09_sign_up.png" width="200"> | <img src="docs/screenshots/10_account.png" width="200"> | <img src="docs/screenshots/11_home_dark.png" width="200"> | <img src="docs/screenshots/12_product_dark.png" width="200"> |
+
+Screenshots come from the live app on the iOS Simulator.
+
 ## Features
 
 | Area | What it does |

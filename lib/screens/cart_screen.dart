@@ -102,6 +102,7 @@ class _CartTile extends StatelessWidget {
           ..showSnackBar(
             SnackBar(
               content: Text('Removed ${product.title}'),
+              persist: false,
               action: SnackBarAction(
                 label: 'Undo',
                 onPressed: () => cart.add(product, quantity: item.quantity),
