@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_theme.dart';
 
-/// The Cartly mark: an emerald "C" holding a fresh peach.
+/// The Cartly mark: a shopping bag with an embossed "c" and a price tag.
 /// Vector (SVG), so it stays sharp at any size.
 class CartlyMark extends StatelessWidget {
   const CartlyMark({super.key, this.size = 40, this.onDark = false});
@@ -39,8 +39,8 @@ class CartlyLogo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CartlyMark(size: height * 1.15, onDark: dark),
-        SizedBox(width: height * 0.18),
+        CartlyMark(size: height * 1.35, onDark: dark),
+        SizedBox(width: height * 0.12),
         Text(
           'cartly',
           style: display(
