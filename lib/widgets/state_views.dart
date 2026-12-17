@@ -46,7 +46,7 @@ class _LoadingGridState extends State<LoadingGrid>
         itemCount: widget.count,
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 230,
-          mainAxisExtent: 276,
+          mainAxisExtent: 288,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
         ),
