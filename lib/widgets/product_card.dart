@@ -8,6 +8,7 @@ import 'price_row.dart';
 import 'product_image.dart';
 import 'quick_add_button.dart';
 import 'save_button.dart';
+import '../utils/format.dart';
 
 /// Grid card: photo tile, heart, discount, name, rating and price.
 class ProductCard extends StatelessWidget {
@@ -70,7 +71,7 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(6, 10, 2, 2),
+              padding: const EdgeInsets.fromLTRB(6, 10, 2, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -81,11 +82,34 @@ class ProductCard extends StatelessWidget {
                     style: textTheme.titleSmall,
                   ),
                   const SizedBox(height: 3),
-                  RatingLabel(rating: product.rating),
-                  const SizedBox(height: 4),
                   Row(
                     children: [
-                      Expanded(child: PriceRow(product: product)),
+                      RatingLabel(rating: product.rating),
+                      if (product.discount >= 1) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            money(product.oldPrice),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: palette.muted,
+                              decoration: TextDecoration.lineThrough,
+                              decorationColor: palette.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PriceRow(product: product, showOldPrice: false),
+                      ),
+                      const SizedBox(width: 8),
                       QuickAddButton(product: product),
                     ],
                   ),
@@ -114,7 +138,7 @@ class ProductGrid extends StatelessWidget {
         itemCount: products.length,
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 230,
-          mainAxisExtent: 276,
+          mainAxisExtent: 288,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
         ),

@@ -7,15 +7,23 @@ import '../utils/format.dart';
 /// "$1,099.99  $1,208.78" — the old price is struck through and simply
 /// disappears when the row is too narrow, so it can never overflow.
 class PriceRow extends StatelessWidget {
-  const PriceRow({super.key, required this.product, this.large = false});
+  const PriceRow({
+    super.key,
+    required this.product,
+    this.large = false,
+    this.showOldPrice = true,
+  });
 
   final Product product;
   final bool large;
 
+  /// Cards show the old price next to the rating instead.
+  final bool showOldPrice;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final showOld = product.discount >= 1;
+    final showOld = showOldPrice && product.discount >= 1;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,

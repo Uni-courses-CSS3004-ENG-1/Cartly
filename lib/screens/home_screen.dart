@@ -8,6 +8,7 @@ import '../providers/account_provider.dart';
 import '../providers/products_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/appear.dart';
+import '../widgets/cartly_logo.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/deal_card.dart';
 import '../widgets/product_card.dart';
@@ -137,12 +138,7 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(11),
-                child: Image.asset('assets/images/brand/logo.png', width: 38),
-              ),
-              const SizedBox(width: 9),
-              Text('Cartly', style: display(26, color: palette.brand)),
+              const CartlyLogo(height: 34),
               const Spacer(),
               Semantics(
                 button: true,
@@ -240,7 +236,7 @@ class _ProductRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 276,
+      height: 288,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
