@@ -1,0 +1,83 @@
+# Cartly
+
+A calm, modern shopping app built with **Flutter** for the Mobile Development
+final project (Variant 0, capstone defense).
+
+Cartly sells 157 real products in 12 categories from the free
+[DummyJSON](https://dummyjson.com) REST API: phones, laptops, audio, watches,
+beauty, fashion, shoes, bags, sunglasses, sports, home and kitchen.
+
+## Features
+
+| Area | What it does |
+| --- | --- |
+| **Home** | Greeting, live search box, *Deal of the day* with a countdown, 12 category tiles, top rated and best deals. Pull to refresh. |
+| **Explore** | Live search with a 400 ms debounce, category chips, sorting (popular, price, discount). |
+| **Product** | Photo carousel (`PageView`) with a **Hero** animation from the card, rating, stock, shipping/warranty/returns, reviews, quantity and *Add to cart*. |
+| **Cart** | Quantity steppers, swipe to delete with Undo, totals. The Cart tab badge updates on every screen. |
+| **Checkout** | Address form with validation, Standard/Express delivery, order summary. Demo only: no payment is taken. |
+| **Orders & Saved** | Placed orders and saved (hearted) products. Both survive an app restart. |
+| **Account** | Sign in / Create account, dark mode switch, orders, saved. |
+
+## How it meets the rubric
+
+| Rubric item | Where |
+| --- | --- |
+| Folders `models/ providers/ screens/ widgets/ services/` | `lib/` |
+| 3+ screens with GoRouter, tabs keep their own stack | `lib/router.dart`, `lib/screens/shell_screen.dart` |
+| No RenderFlex overflow | Flexible/FittedBox in `widgets/price_row.dart`, growing `widgets/deal_card.dart`, responsive grids |
+| Hero + PageView carousel + Pull-to-Refresh | `widgets/product_card.dart`, `screens/product_screen.dart`, `screens/home_screen.dart` |
+| Provider (`ChangeNotifier`) store | `lib/providers/` |
+| Multi-screen sync (badge) | `CartProvider.count` → `ShellScreen` badge |
+| `context.watch` in build, `context.read` in taps | e.g. `widgets/save_button.dart`, `widgets/quick_add_button.dart` |
+| Live HTTP to a real REST API | `lib/services/api_service.dart` (`package:http`) |
+| Safe `fromJson`: `(json['price'] as num).toDouble()` | `lib/models/product.dart` |
+| Loading → Success → Error with Retry | `ProductsProvider.status`, `widgets/state_views.dart` |
+| Theme pre-loaded before `runApp()` | `lib/main.dart`, `providers/theme_provider.dart` |
+| Cart / saved / orders / catalog cached with `jsonEncode` | `lib/services/storage_service.dart` |
+| Kill app & restart keeps state | `test/app_test.dart` → *kill & restart* |
+| **Bonus:** encrypted Keychain/KeyStore | `services/secure_storage_service.dart` (`flutter_secure_storage`) |
+| **Bonus:** deep link `narxoz://store/product/<id>` | `ios/Runner/Info.plist`, `/product/:id` route |
+| **Bonus:** search with debounce | `screens/explore_screen.dart` |
+| **Bonus:** custom app icon and splash | `flutter_launcher_icons`, `flutter_native_splash` |
+
+## Project structure
+
+```
+lib/
+├── main.dart              # load storage + Keychain token, then runApp
+├── app.dart               # MultiProvider + MaterialApp.router
+├── router.dart            # GoRouter: 5 tabs + product, category, checkout, auth…
+├── models/                # Product (fromJson/toJson), CartItem, Order, ShopCategory
+├── services/              # ApiService (http), StorageService (SharedPreferences),
+│                          # SecureStorageService (Keychain)
+├── providers/             # Theme, Products, Cart, Saved, Orders, Account
+├── screens/               # one file per screen
+├── widgets/               # product card, price row, state views, deal card…
+├── theme/app_theme.dart   # colors, fonts, light and dark themes
+└── utils/format.dart      # money and dates
+test/                      # models, providers and widget tests (12 tests)
+```
+
+## Run
+
+```bash
+flutter pub get
+flutter run          # iOS Simulator, Android emulator or a phone
+flutter test
+```
+
+Try the deep link on the iOS Simulator while the app is installed:
+
+```bash
+xcrun simctl openurl booted "narxoz://store/product/123"
+```
+
+## Design
+
+*Fresh Market* look: cream canvas, deep emerald brand color, peach for deals,
+pastel category tiles and the **Bricolage Grotesque** display font
+(SIL Open Font License, `assets/fonts/OFL.txt`). Light and dark mode.
+
+Category art: 3D icons generated for Cartly plus real product photos from
+DummyJSON. Product data and photos belong to DummyJSON's demo dataset.
