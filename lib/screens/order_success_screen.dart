@@ -7,12 +7,13 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 
 class OrderSuccessScreen extends StatelessWidget {
-  const OrderSuccessScreen({super.key});
+  const OrderSuccessScreen({super.key, required this.orderId});
+
+  final String orderId;
 
   @override
   Widget build(BuildContext context) {
-    final orders = context.watch<OrdersProvider>().orders;
-    final order = orders.isEmpty ? null : orders.first;
+    final order = context.watch<OrdersProvider>().byId(orderId);
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -81,20 +82,19 @@ class OrderSuccessScreen extends StatelessWidget {
               const Spacer(),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => context.go('/'),
-                  child: const Text('Keep shopping'),
+                child: FilledButton.icon(
+                  key: const Key('viewReceipt'),
+                  onPressed: () => context.push('/receipt/$orderId'),
+                  icon: const Icon(Icons.receipt_long_rounded),
+                  label: const Text('View receipt'),
                 ),
               ),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: () {
-                    context.go('/account');
-                    context.push('/orders');
-                  },
-                  child: const Text('View orders'),
+                  onPressed: () => context.go('/'),
+                  child: const Text('Keep shopping'),
                 ),
               ),
             ],

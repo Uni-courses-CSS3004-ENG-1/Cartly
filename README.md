@@ -15,7 +15,8 @@ beauty, fashion, shoes, bags, sunglasses, sports, home and kitchen.
 | **Explore** | Live search with a 400 ms debounce, category chips, sorting (popular, price, discount). |
 | **Product** | Photo carousel (`PageView`) with a **Hero** animation from the card, rating, stock, shipping/warranty/returns, reviews, quantity and *Add to cart*. |
 | **Cart** | Quantity steppers, swipe to delete with Undo, totals. The Cart tab badge updates on every screen. |
-| **Checkout** | Address form with validation, Standard/Express delivery, order summary. Demo only: no payment is taken. |
+| **Checkout** | **Map with your GPS location** (*Use my location* fills the address), tap the map to move the pin, Standard/Express delivery, order summary. Demo only: no payment is taken. |
+| **Receipt** | Itemized receipt after every order (and from Orders): items, subtotal, delivery, total, address, arrival date and the delivery spot on a map. Copy as text. |
 | **Orders & Saved** | Placed orders and saved (hearted) products. Both survive an app restart. |
 | **Account** | Sign in / Create account, dark mode switch, orders, saved. |
 
@@ -40,6 +41,7 @@ beauty, fashion, shoes, bags, sunglasses, sports, home and kitchen.
 | **Bonus:** deep link `narxoz://store/product/<id>` | `ios/Runner/Info.plist`, `/product/:id` route |
 | **Bonus:** search with debounce | `screens/explore_screen.dart` |
 | **Bonus:** custom app icon and splash | `flutter_launcher_icons`, `flutter_native_splash` |
+| Extra: GPS + map + reverse geocoding | `services/location_service.dart` (`geolocator`, `geocoding`), `widgets/delivery_map.dart` (`flutter_map`, OpenStreetMap) |
 
 ## Project structure
 
@@ -50,13 +52,13 @@ lib/
 ├── router.dart            # GoRouter: 5 tabs + product, category, checkout, auth…
 ├── models/                # Product (fromJson/toJson), CartItem, Order, ShopCategory
 ├── services/              # ApiService (http), StorageService (SharedPreferences),
-│                          # SecureStorageService (Keychain)
+│                          # SecureStorageService (Keychain), LocationService (GPS)
 ├── providers/             # Theme, Products, Cart, Saved, Orders, Account
 ├── screens/               # one file per screen
 ├── widgets/               # product card, price row, state views, deal card…
 ├── theme/app_theme.dart   # colors, fonts, light and dark themes
 └── utils/format.dart      # money and dates
-test/                      # models, providers and widget tests (12 tests)
+test/                      # models, providers and widget tests (13 tests)
 ```
 
 ## Run
@@ -65,6 +67,12 @@ test/                      # models, providers and widget tests (12 tests)
 flutter pub get
 flutter run          # iOS Simulator, Android emulator or a phone
 flutter test
+```
+
+On the iOS Simulator, set a GPS position before *Use my location*:
+
+```bash
+xcrun simctl location booted set 43.2353,76.9097   # Almaty
 ```
 
 Try the deep link on the iOS Simulator while the app is installed:

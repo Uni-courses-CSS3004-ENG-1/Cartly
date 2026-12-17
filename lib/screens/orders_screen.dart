@@ -47,72 +47,83 @@ class _OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Order ${order.id}',
-                  style: Theme.of(context).textTheme.titleMedium,
+    return GestureDetector(
+      onTap: () => context.push('/receipt/${order.id}'),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(Radii.card),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Order ${order.id}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-              ),
-              Text(
-                money(order.total),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                Text(
+                  money(order.total),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Placed ${shortDate(order.date)} · ${order.itemCount} items',
-            style: TextStyle(color: palette.muted, fontSize: 13),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 56,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: order.items.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) => SizedBox(
-                width: 56,
-                child: ProductImage(
-                  url: order.items[index].product.thumbnail,
-                  radius: 12,
-                  padding: const EdgeInsets.all(4),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Placed ${shortDate(order.date)} · ${order.itemCount} items',
+              style: TextStyle(color: palette.muted, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 56,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: order.items.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) => SizedBox(
+                  width: 56,
+                  child: ProductImage(
+                    url: order.items[index].product.thumbnail,
+                    radius: 12,
+                    padding: const EdgeInsets.all(4),
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Icon(
-                Icons.local_shipping_outlined,
-                size: 18,
-                color: AppColors.success,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Arriving ${order.delivery}',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_shipping_outlined,
+                  size: 18,
+                  color: AppColors.success,
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Arriving ${order.delivery}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Text(
+                  'Receipt',
+                  style: TextStyle(
+                    color: palette.brand,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: palette.brand),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

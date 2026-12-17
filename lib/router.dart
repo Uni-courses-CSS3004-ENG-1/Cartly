@@ -11,6 +11,7 @@ import 'screens/home_screen.dart';
 import 'screens/order_success_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/product_screen.dart';
+import 'screens/receipt_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/shell_screen.dart';
 import 'widgets/state_views.dart';
@@ -69,9 +70,16 @@ GoRouter buildRouter({String initialLocation = '/'}) {
         builder: (context, state) => const CheckoutScreen(),
       ),
       GoRoute(
-        path: '/order-success',
+        path: '/order-success/:id',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const OrderSuccessScreen(),
+        builder: (context, state) =>
+            OrderSuccessScreen(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/receipt/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) =>
+            ReceiptScreen(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/auth',
