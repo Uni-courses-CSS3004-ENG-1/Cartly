@@ -27,13 +27,16 @@ Screenshots come from the live app on the iOS Simulator.
 
 | Area | What it does |
 | --- | --- |
-| **Home** | Greeting, live search box, *Deal of the day* with a countdown, 12 category tiles, top rated and best deals. Pull to refresh. |
+| **Home** | Greeting, search box, *Deal of the day* with a countdown, a swipeable row of 12 categories, promo banner, recently viewed, top rated and best deals. Pull to refresh. |
 | **Explore** | Live search with a 400 ms debounce, category chips, sorting (popular, price, discount). |
-| **Product** | Photo carousel (`PageView`) with a **Hero** animation from the card, rating, stock, shipping/warranty/returns, reviews, quantity and *Add to cart*. |
+| **Product** | Photo carousel (`PageView`) with a **Hero** animation from the card, rating, stock, shipping/warranty/returns, quantity and *Add to cart*. |
+| **Reviews** | Rating summary and review cards. *Write a review* with 1–5 stars and a comment; your reviews are saved on the device. |
 | **Cart** | Quantity steppers, swipe to delete with Undo, totals. The Cart tab badge updates on every screen. |
 | **Checkout** | **Map with your GPS location** (*Use my location* fills the address), tap the map to move the pin, Standard/Express delivery, order summary. Demo only: no payment is taken. |
 | **Receipt** | Itemized receipt after every order (and from Orders): items, subtotal, delivery, total, address, arrival date and the delivery spot on a map. Copy as text. |
 | **Orders & Saved** | Placed orders and saved (hearted) products. Both survive an app restart. |
+| **Recently viewed** | The last 10 products you opened, on Home. Saved on the device. |
+| **Promo codes** | `NARXOZ10` (10% off) and `FREESHIP` (free Express delivery) at checkout; the discount is shown on the receipt. |
 | **Account** | Sign in / Create account, dark mode switch, orders, saved. |
 
 ## How it meets the rubric
@@ -74,7 +77,7 @@ lib/
 ├── widgets/               # product card, price row, state views, deal card…
 ├── theme/app_theme.dart   # colors, fonts, light and dark themes
 └── utils/format.dart      # money and dates
-test/                      # models, providers and widget tests (13 tests)
+test/                      # models, providers and widget tests (26 tests)
 ```
 
 ## Run
