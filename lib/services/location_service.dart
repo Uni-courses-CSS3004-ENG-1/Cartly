@@ -17,7 +17,8 @@ class DeliveryPlace {
 
 /// GPS + address lookup for the checkout map.
 class LocationService {
-  final _geocoding = Geocoding();
+  // Created on first use: the plugin only exists on iOS and Android.
+  late final _geocoding = Geocoding();
 
   /// Narxoz University, Almaty: where the map starts before GPS.
   static const almaty = LatLng(43.2353, 76.9097);

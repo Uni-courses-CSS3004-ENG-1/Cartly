@@ -38,28 +38,32 @@ class ShellScreen extends StatelessWidget {
 
     return Scaffold(
       body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.surface,
-          border: Border(top: BorderSide(color: palette.line)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 62,
-            child: Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  Expanded(
-                    child: _TabButton(
-                      key: Key('${tabs[i].label.toLowerCase()}Tab'),
-                      tab: tabs[i],
-                      badge: tabs[i].label == 'Cart' ? cartCount : 0,
-                      selected: i == shell.currentIndex,
-                      onTap: () => _onTap(i),
+      // Like the iOS tab bar, labels grow only a little with big system text.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            border: Border(top: BorderSide(color: palette.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 66,
+              child: Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    Expanded(
+                      child: _TabButton(
+                        key: Key('${tabs[i].label.toLowerCase()}Tab'),
+                        tab: tabs[i],
+                        badge: tabs[i].label == 'Cart' ? cartCount : 0,
+                        selected: i == shell.currentIndex,
+                        onTap: () => _onTap(i),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

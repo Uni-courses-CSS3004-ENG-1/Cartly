@@ -32,7 +32,12 @@ class CategoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(category.name)),
       body: switch (products.status) {
-        LoadStatus.loading => const CustomScrollView(slivers: [LoadingGrid()]),
+        LoadStatus.loading => const CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: LoadingBanner()),
+            LoadingGrid(),
+          ],
+        ),
         LoadStatus.error => ErrorView(
           message: products.error ?? 'Could not load products.',
           onRetry: () => context.read<ProductsProvider>().load(),

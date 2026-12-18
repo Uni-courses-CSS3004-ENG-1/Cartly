@@ -235,7 +235,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   List<Widget> _content(ProductsProvider products) {
     // 1. Live search request.
     if (_query.isNotEmpty && _searching) {
-      return [_toolbar(null), const LoadingGrid(count: 4)];
+      return [
+        const SliverToBoxAdapter(child: LoadingBanner(text: 'Searching…')),
+        const LoadingGrid(count: 4),
+      ];
     }
     if (_query.isNotEmpty && _searchError != null) {
       return [
@@ -251,7 +254,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
     // 2. Browsing the catalog (no query) still needs the catalog loaded.
     if (_query.isEmpty && products.status == LoadStatus.loading) {
-      return [const LoadingGrid()];
+      return [
+        const SliverToBoxAdapter(child: LoadingBanner()),
+        const LoadingGrid(),
+      ];
     }
     if (_query.isEmpty && products.status == LoadStatus.error) {
       return [

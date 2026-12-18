@@ -85,6 +85,34 @@ class _LoadingGridState extends State<LoadingGrid>
   }
 }
 
+/// "Loading products…" with a spinner. Sits above the skeleton grid.
+class LoadingBanner extends StatelessWidget {
+  const LoadingBanner({super.key, this.text = 'Loading products…'});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('loadingSpinner'),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(text, style: TextStyle(color: context.palette.muted)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A picture, a title, one sentence and (usually) one action.
 /// Used for empty lists and errors.
 class MessageView extends StatelessWidget {

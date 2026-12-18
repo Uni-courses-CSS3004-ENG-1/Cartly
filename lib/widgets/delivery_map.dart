@@ -22,6 +22,9 @@ class DeliveryMap extends StatelessWidget {
   final double height;
   final double zoom;
 
+  /// Tests have no internet, so they switch the map tiles off.
+  static bool showTiles = true;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -43,10 +46,11 @@ class DeliveryMap extends StatelessWidget {
             ),
           ),
           children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'kz.narxoz.cartly',
-            ),
+            if (showTiles)
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'kz.narxoz.cartly',
+              ),
             MarkerLayer(
               markers: [
                 Marker(
