@@ -21,6 +21,8 @@ class StorageService {
   static const savedKey = 'saved_products';
   static const ordersKey = 'orders';
   static const productsCacheKey = 'products_cache';
+  static const recentKey = 'recently_viewed';
+  static const reviewsKey = 'my_reviews';
   static const defaultUserName = 'Guest';
 
   final SharedPreferences _prefs;
@@ -62,6 +64,16 @@ class StorageService {
 
   Future<void> saveOrders(List<Order> orders) =>
       _saveList(ordersKey, orders.map((order) => order.toJson()));
+
+  List<Product> loadRecent() => _loadList(recentKey, Product.fromJson);
+
+  Future<void> saveRecent(List<Product> products) =>
+      _saveList(recentKey, products.map((product) => product.toJson()));
+
+  List<Review> loadMyReviews() => _loadList(reviewsKey, Review.fromJson);
+
+  Future<void> saveMyReviews(List<Review> reviews) =>
+      _saveList(reviewsKey, reviews.map((review) => review.toJson()));
 
   /// The last product list from the API, so the store works offline.
   List<Product> loadProductsCache() =>

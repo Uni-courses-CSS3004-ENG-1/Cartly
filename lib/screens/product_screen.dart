@@ -7,6 +7,7 @@ import '../models/category.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/products_provider.dart';
+import '../providers/recent_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
@@ -15,6 +16,7 @@ import '../widgets/icon_tile.dart';
 import '../widgets/price_row.dart';
 import '../widgets/product_image.dart';
 import '../widgets/quantity_stepper.dart';
+import '../widgets/reviews_section.dart';
 import '../widgets/save_button.dart';
 import '../widgets/state_views.dart';
 
@@ -50,14 +52,22 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget build(BuildContext context) {
     final known = context.watch<ProductsProvider>().byId(widget.productId);
     if (known != null) {
-      return _ProductView(product: known, heroTag: widget.heroTag);
+      return _ProductView(
+        key: ValueKey(known.id),
+        product: known,
+        heroTag: widget.heroTag,
+      );
     }
 
     return FutureBuilder<Product>(
       future: _request,
       builder: (context, snapshot) {
         if (snapshot.hasData) {
-          return _ProductView(product: snapshot.data!, heroTag: widget.heroTag);
+          return _ProductView(
+            key: ValueKey(widget.productId),
+            product: snapshot.data!,
+            heroTag: widget.heroTag,
+          );
         }
         return Scaffold(
           appBar: AppBar(),
@@ -71,7 +81,7 @@ class _ProductScreenState extends State<ProductScreen> {
 }
 
 class _ProductView extends StatefulWidget {
-  const _ProductView({required this.product, this.heroTag});
+  const _ProductView({super.key, required this.product, this.heroTag});
 
   final Product product;
   final String? heroTag;
@@ -86,6 +96,16 @@ class _ProductViewState extends State<_ProductView> {
   int _quantity = 1;
 
   Product get product => widget.product;
+
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame, so Home's "Recently viewed" row is not
+    // rebuilt in the middle of building this page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<RecentProvider>().add(product);
+    });
+  }
 
   @override
   void dispose() {
@@ -282,12 +302,8 @@ class _ProductViewState extends State<_ProductView> {
             product.description,
             style: textTheme.bodyLarge?.copyWith(color: palette.muted),
           ),
-          if (product.reviews.isNotEmpty) ...[
-            const SizedBox(height: 26),
-            Text('Reviews', style: textTheme.titleLarge),
-            const SizedBox(height: 12),
-            for (final review in product.reviews) _ReviewCard(review: review),
-          ],
+          const SizedBox(height: 26),
+          ReviewsSection(product: product),
         ],
       ),
     );
@@ -410,50 +426,6 @@ class _InfoPills extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.review});
-
-  final Review review;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.tile),
-        border: Border.all(color: palette.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  review.reviewerName,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              ),
-              for (var i = 0; i < 5; i++)
-                Icon(
-                  Icons.star_rounded,
-                  size: 16,
-                  color: i < review.rating ? AppColors.star : palette.line,
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(review.comment, style: TextStyle(color: palette.muted)),
-        ],
-      ),
     );
   }
 }

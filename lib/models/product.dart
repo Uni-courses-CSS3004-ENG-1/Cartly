@@ -93,17 +93,23 @@ class Review {
     required this.rating,
     required this.comment,
     required this.reviewerName,
+    this.productId = 0,
   });
 
   final int rating;
   final String comment;
   final String reviewerName;
 
+  /// Only set on reviews written in Cartly, so we know which product
+  /// they belong to. API reviews are stored inside their product.
+  final int productId;
+
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
       rating: (json['rating'] as num? ?? 0).toInt(),
       comment: json['comment'] as String? ?? '',
       reviewerName: json['reviewerName'] as String? ?? '',
+      productId: json['productId'] as int? ?? 0,
     );
   }
 
@@ -111,5 +117,6 @@ class Review {
     'rating': rating,
     'comment': comment,
     'reviewerName': reviewerName,
+    'productId': productId,
   };
 }

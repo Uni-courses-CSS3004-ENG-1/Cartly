@@ -6,6 +6,8 @@ import 'providers/account_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/orders_provider.dart';
 import 'providers/products_provider.dart';
+import 'providers/recent_provider.dart';
+import 'providers/reviews_provider.dart';
 import 'providers/saved_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
@@ -21,6 +23,7 @@ class CartlyApp extends StatefulWidget {
     required this.secure,
     required this.api,
     this.token,
+    this.initialLocation = '/',
   });
 
   final StorageService storage;
@@ -28,13 +31,18 @@ class CartlyApp extends StatefulWidget {
   final ApiService api;
   final String? token;
 
+  /// Tests can start the app on any screen.
+  final String initialLocation;
+
   @override
   State<CartlyApp> createState() => _CartlyAppState();
 }
 
 class _CartlyAppState extends State<CartlyApp> {
   // Created once, so hot reload and theme changes keep the current screen.
-  late final GoRouter _router = buildRouter();
+  late final GoRouter _router = buildRouter(
+    initialLocation: widget.initialLocation,
+  );
 
   @override
   void dispose() {
@@ -56,6 +64,8 @@ class _CartlyAppState extends State<CartlyApp> {
         ),
         ChangeNotifierProvider(create: (_) => CartProvider(storage)),
         ChangeNotifierProvider(create: (_) => SavedProvider(storage)),
+        ChangeNotifierProvider(create: (_) => RecentProvider(storage)),
+        ChangeNotifierProvider(create: (_) => ReviewsProvider(storage)),
         ChangeNotifierProvider(create: (_) => OrdersProvider(storage)),
         ChangeNotifierProvider(
           create: (_) => AccountProvider(storage, widget.secure, widget.token),
