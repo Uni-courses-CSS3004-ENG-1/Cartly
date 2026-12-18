@@ -30,6 +30,16 @@ void main() {
     expect(find.textContaining('iPhone'), findsWidgets);
   });
 
+  testWidgets('shows a loading spinner before products arrive', (tester) async {
+    usePhoneScreen(tester);
+    // The first frame is drawn while the API request is still running.
+    await tester.pumpWidget(await buildApp());
+
+    expect(find.byKey(const Key('loadingSpinner')), findsOneWidget);
+    await settle(tester);
+    expect(find.byKey(const Key('loadingSpinner')), findsNothing);
+  });
+
   testWidgets('error state has a Retry that recovers', (tester) async {
     usePhoneScreen(tester);
     var wifiOn = false;

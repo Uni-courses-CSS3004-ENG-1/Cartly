@@ -49,12 +49,17 @@ class SocketExceptionLike implements Exception {
   const SocketExceptionLike();
 }
 
-Future<Widget> buildApp({ApiService? api, StorageService? storage}) async {
+Future<Widget> buildApp({
+  ApiService? api,
+  StorageService? storage,
+  String initialLocation = '/',
+}) async {
   FlutterSecureStorage.setMockInitialValues({});
   return CartlyApp(
     storage: storage ?? await StorageService.init(),
     secure: SecureStorageService(),
     api: api ?? fakeApi(),
+    initialLocation: initialLocation,
   );
 }
 
