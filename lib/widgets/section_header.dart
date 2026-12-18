@@ -4,10 +4,16 @@ import '../theme/app_theme.dart';
 
 /// "Top rated                See all"
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.title, this.onSeeAll});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.onSeeAll,
+    this.actionLabel = 'See all',
+  });
 
   final String title;
   final VoidCallback? onSeeAll;
+  final String actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +30,7 @@ class SectionHeader extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: context.palette.muted,
               ),
-              child: const Text('See all'),
+              child: Text(actionLabel),
             ),
         ],
       ),

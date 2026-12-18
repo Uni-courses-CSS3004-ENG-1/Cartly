@@ -24,7 +24,7 @@ class DealCard extends StatelessWidget {
     return Pressable(
       onTap: () => context.push('/product/${product.id}', extra: heroTag),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 236),
+        constraints: const BoxConstraints(minHeight: 200),
         margin: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: context.isDark ? const Color(0xFF12493B) : AppColors.emerald,
@@ -52,10 +52,10 @@ class DealCard extends StatelessWidget {
               ),
             ),
             Positioned(
-              right: 4,
-              top: 18,
-              bottom: 18,
-              width: 168,
+              right: 8,
+              top: 16,
+              bottom: 16,
+              width: 150,
               child: Hero(
                 tag: heroTag,
                 child: CachedNetworkImage(
@@ -66,64 +66,61 @@ class DealCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 168, 22),
+              padding: const EdgeInsets.fromLTRB(20, 20, 158, 18),
               // Grows taller with large text instead of overflowing.
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _Countdown(color: cream, accent: AppColors.peach),
-                  const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      const _Pill(
+                        text: 'Deal of the day',
+                        color: AppColors.onPeach,
+                        fill: AppColors.peach,
+                      ),
+                      _Pill(
+                        text: '-${product.discount}%',
+                        color: cream,
+                        border: cream.withValues(alpha: 0.6),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
                   Text(
                     product.title,
-                    maxLines: 3,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: display(25, color: cream, height: 1.05),
+                    style: display(24, color: cream, height: 1.05),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.end,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 7,
-                        ),
-                        decoration: const ShapeDecoration(
-                          color: AppColors.peach,
-                          shape: StadiumBorder(),
-                        ),
-                        child: Text(
-                          money(product.price),
-                          style: display(19, color: AppColors.onPeach),
-                        ),
+                      Text(
+                        money(product.price),
+                        style: display(26, color: AppColors.peach),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: ShapeDecoration(
-                          shape: StadiumBorder(
-                            side: BorderSide(
-                              color: cream.withValues(alpha: 0.6),
-                              width: 1.5,
-                            ),
-                          ),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
                         child: Text(
-                          '-${product.discount}%',
-                          style: const TextStyle(
-                            color: cream,
+                          money(product.oldPrice),
+                          style: TextStyle(
+                            color: cream.withValues(alpha: 0.6),
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: cream.withValues(alpha: 0.6),
                           ),
                         ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  const _Countdown(color: cream),
                 ],
               ),
             ),
@@ -134,12 +131,49 @@ class DealCard extends StatelessWidget {
   }
 }
 
-/// "DEAL OF THE DAY · 03:12:44"
+/// Small rounded label used on the deal card.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.text,
+    required this.color,
+    this.fill,
+    this.border,
+  });
+
+  final String text;
+  final Color color;
+  final Color? fill;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: ShapeDecoration(
+        color: fill,
+        shape: StadiumBorder(
+          side: border == null
+              ? BorderSide.none
+              : BorderSide(color: border!, width: 1.2),
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Ends in 03:12:44", counting down to midnight.
 class _Countdown extends StatefulWidget {
-  const _Countdown({required this.color, required this.accent});
+  const _Countdown({required this.color});
 
   final Color color;
-  final Color accent;
 
   @override
   State<_Countdown> createState() => _CountdownState();
@@ -170,45 +204,23 @@ class _CountdownState extends State<_Countdown> {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    final color = widget.color.withValues(alpha: 0.75);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: ShapeDecoration(
-            color: widget.accent,
-            shape: const StadiumBorder(),
-          ),
-          child: const Text(
-            'Deal of the day',
+        Icon(Icons.timer_outlined, size: 15, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            'Ends in $_left',
             style: TextStyle(
-              color: AppColors.onPeach,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.timer_outlined,
-              size: 15,
-              color: widget.color.withValues(alpha: 0.7),
-            ),
-            const SizedBox(width: 3),
-            Text(
-              _left,
-              style: TextStyle(
-                color: widget.color.withValues(alpha: 0.7),
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
         ),
       ],
     );

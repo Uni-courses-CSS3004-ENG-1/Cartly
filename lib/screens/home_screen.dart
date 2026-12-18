@@ -4,14 +4,19 @@ import 'package:provider/provider.dart';
 
 import '../models/category.dart';
 import '../models/product.dart';
+import '../models/promo.dart';
 import '../providers/account_provider.dart';
 import '../providers/products_provider.dart';
+import '../providers/recent_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 import '../widgets/appear.dart';
 import '../widgets/cartly_logo.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/deal_card.dart';
 import '../widgets/product_card.dart';
+import '../widgets/promo_banner.dart';
+import '../widgets/recent_row.dart';
 import '../widgets/section_header.dart';
 import '../widgets/state_views.dart';
 
@@ -21,6 +26,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final products = context.watch<ProductsProvider>();
+    final recent = context.watch<RecentProvider>();
 
     return Scaffold(
       body: SafeArea(
@@ -40,7 +46,7 @@ class HomeScreen extends StatelessWidget {
                   child: _SearchBox(),
                 ),
               ),
-              ..._body(context, products),
+              ..._body(context, products, recent),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: MediaQuery.paddingOf(context).bottom + 28,
@@ -54,11 +60,15 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Loading → skeleton, Error → message with Retry, Success → the store.
-  List<Widget> _body(BuildContext context, ProductsProvider products) {
+  List<Widget> _body(
+    BuildContext context,
+    ProductsProvider products,
+    RecentProvider recent,
+  ) {
     switch (products.status) {
       case LoadStatus.loading:
         return [
-          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+          const SliverToBoxAdapter(child: LoadingBanner()),
           const LoadingGrid(),
         ];
       case LoadStatus.error:
@@ -96,11 +106,26 @@ class HomeScreen extends StatelessWidget {
                     title: 'Categories',
                     onSeeAll: () => context.go('/explore'),
                   ),
-                  const CategoryGrid(categories: shopCategories),
+                  const CategoryStrip(categories: shopCategories),
+                  PromoBanner(promo: promoCodes.first),
                 ],
               ),
             ),
           ),
+          if (!recent.isEmpty)
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  SectionHeader(
+                    title: 'Recently viewed',
+                    actionLabel: 'Clear',
+                    // read: a tap only calls a method.
+                    onSeeAll: () => context.read<RecentProvider>().clear(),
+                  ),
+                  RecentRow(products: recent.products),
+                ],
+              ),
+            ),
           SliverToBoxAdapter(
             child: Appear(
               delay: const Duration(milliseconds: 240),
@@ -129,16 +154,18 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final account = context.watch<AccountProvider>();
     final palette = context.palette;
-    final hello = account.isSignedIn ? 'Hi, ${account.firstName}' : 'Hi there';
+    final hello = account.isSignedIn
+        ? '${greeting()}, ${account.firstName}'
+        : greeting();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 6, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const CartlyLogo(height: 34),
+              const CartlyLogo(height: 30),
               const Spacer(),
               Semantics(
                 button: true,
@@ -146,7 +173,7 @@ class _Header extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => context.go('/account'),
                   child: CircleAvatar(
-                    radius: 23,
+                    radius: 21,
                     backgroundColor: account.isSignedIn
                         ? AppColors.peach
                         : palette.field,
@@ -164,19 +191,12 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          Text(
-            hello,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: palette.brand,
-            ),
-          ),
+          const SizedBox(height: 16),
+          Text(hello, style: display(26, color: palette.title, height: 1.1)),
           const SizedBox(height: 2),
           Text(
-            'Fresh finds for you.',
-            style: Theme.of(context).textTheme.displaySmall,
+            'What are you shopping for today?',
+            style: TextStyle(color: palette.muted, fontSize: 15),
           ),
         ],
       ),
@@ -193,22 +213,22 @@ class _SearchBox extends StatelessWidget {
     final palette = context.palette;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
       child: Semantics(
         button: true,
         label: 'Search products',
         child: GestureDetector(
           onTap: () => context.go('/explore?focus=1'),
           child: Container(
-            height: 54,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: palette.field,
               borderRadius: BorderRadius.circular(Radii.pill),
             ),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, color: palette.title, size: 26),
+                Icon(Icons.search_rounded, color: palette.title, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
