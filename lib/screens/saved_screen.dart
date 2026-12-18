@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/saved_provider.dart';
-import '../widgets/icon_tile.dart';
 import '../widgets/product_card.dart';
 import '../widgets/state_views.dart';
 
@@ -32,8 +31,7 @@ class SavedScreen extends StatelessWidget {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: MessageView(
-                  icon: Icons.favorite_rounded,
-                  tint: Tints.blush,
+                  image: 'assets/images/brand/saved.png',
                   title: 'Nothing saved yet',
                   message: 'Tap the heart on any product to keep it here.',
                   actionLabel: 'Explore products',
