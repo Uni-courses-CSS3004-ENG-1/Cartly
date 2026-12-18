@@ -28,6 +28,8 @@ class OrdersProvider extends ChangeNotifier {
     required String delivery,
     double? latitude,
     double? longitude,
+    double discount = 0,
+    String? promoCode,
   }) {
     final now = DateTime.now();
     final order = Order(
@@ -41,6 +43,8 @@ class OrdersProvider extends ChangeNotifier {
       delivery: delivery,
       latitude: latitude,
       longitude: longitude,
+      discount: discount,
+      promoCode: promoCode,
     );
     _orders.insert(0, order);
     notifyListeners();

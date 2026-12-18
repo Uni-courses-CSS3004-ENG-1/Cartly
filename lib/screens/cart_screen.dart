@@ -219,12 +219,12 @@ class _Summary extends StatelessWidget {
       child: Column(
         children: [
           row('Items ($count)', money(subtotal)),
-          row('Delivery', 'Free'),
+          row('Delivery', 'At checkout'),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 6),
             child: Divider(),
           ),
-          row('Total', money(subtotal), bold: true),
+          row('Subtotal', money(subtotal), bold: true),
         ],
       ),
     );

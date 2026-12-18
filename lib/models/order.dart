@@ -14,6 +14,8 @@ class Order {
     required this.delivery,
     this.latitude,
     this.longitude,
+    this.discount = 0,
+    this.promoCode,
   });
 
   final String id;
@@ -26,8 +28,10 @@ class Order {
   final String delivery; // estimated arrival, e.g. "Mon, Dec 22"
   final double? latitude;
   final double? longitude;
+  final double discount; // money taken off by a promo code
+  final String? promoCode; // e.g. "NARXOZ10"
 
-  double get total => subtotal + deliveryFee;
+  double get total => subtotal + deliveryFee - discount;
   int get itemCount => items.fold(0, (sum, item) => sum + item.quantity);
   bool get hasLocation => latitude != null && longitude != null;
 
@@ -44,6 +48,9 @@ class Order {
     delivery: json['delivery'] as String? ?? '',
     latitude: (json['latitude'] as num?)?.toDouble(),
     longitude: (json['longitude'] as num?)?.toDouble(),
+    // Orders saved before promo codes existed have no discount.
+    discount: (json['discount'] as num? ?? 0).toDouble(),
+    promoCode: json['promoCode'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -57,5 +64,7 @@ class Order {
     'delivery': delivery,
     'latitude': latitude,
     'longitude': longitude,
+    'discount': discount,
+    'promoCode': promoCode,
   };
 }

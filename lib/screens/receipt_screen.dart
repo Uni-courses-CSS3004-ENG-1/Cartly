@@ -77,6 +77,8 @@ class ReceiptScreen extends StatelessWidget {
       'Subtotal  ${money(order.subtotal)}',
       'Delivery (${order.deliveryName})  '
           '${order.deliveryFee == 0 ? 'Free' : money(order.deliveryFee)}',
+      if (order.discount > 0)
+        'Promo ${order.promoCode ?? ''}  -${money(order.discount)}',
       'Total  ${money(order.total)}',
       '',
       'Deliver to: ${order.address}',
@@ -118,11 +120,15 @@ class _Paper extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              value,
-              style: bold
-                  ? display(20, color: palette.brand)
-                  : TextStyle(color: palette.text, fontSize: 15),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: bold
+                    ? display(20, color: palette.brand)
+                    : TextStyle(color: palette.text, fontSize: 15),
+              ),
             ),
           ],
         ),
@@ -196,6 +202,11 @@ class _Paper extends StatelessWidget {
               'Delivery · ${order.deliveryName}',
               order.deliveryFee == 0 ? 'Free' : money(order.deliveryFee),
             ),
+            if (order.discount > 0)
+              line(
+                'Promo ${order.promoCode ?? ''}',
+                '-${money(order.discount)}',
+              ),
             line('Payment', 'Demo (not charged)'),
             const SizedBox(height: 6),
             line('Total', money(order.total), bold: true),
